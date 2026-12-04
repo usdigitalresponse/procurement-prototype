@@ -168,18 +168,20 @@ data will render literally, which is a data bug.
   Never omit the offset; never use a bare `Z` for what is meant to be local
   time.
 - The State of Columbia is in **US Central time**. Use `-06:00` for dates
-  between November 2 2025 and March 8 2026, `-05:00` for dates between
-  March 8 2026 and November 1 2026, and `-06:00` again for dates between
-  November 1 2026 and March 14 2027. Getting this wrong shifts every displayed
-  time by an hour.
+  under standard time (early November to mid-March) and `-05:00` for dates
+  under daylight saving time. Getting this wrong shifts every displayed time
+  by an hour. `.github/refresh-dates.py` computes the right offset whenever it
+  moves a date.
 - Deadlines fall on business days at plausible hours — typically 2:00 PM or
   5:00 PM Central. Never midnight.
 - Formatting is done at render time via `Intl.DateTimeFormat` in `format.js`.
   Displayed output: `March 14, 2026, 2:00 PM Central time`.
 
-**Staleness is a known and accepted limitation.** Dates are literal, so a demo
-opened long after authoring will show everything as closed. Note this in
-`README.md`; do not work around it with computed offsets.
+**Dates are literal, and are moved by a manual workflow, not computed.** A demo
+opened long after the last refresh shows everything as closed. The site never
+computes dates relative to today; instead, the **Refresh dates** workflow
+rewrites the literal dates in the data. `README.md` ("Dates are moved by hand")
+describes it.
 
 ### 4.3 `estimatedValue`
 

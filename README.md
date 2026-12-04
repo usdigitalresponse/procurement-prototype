@@ -23,7 +23,8 @@ Then open <http://localhost:8000/>.
 | `index.html` | List page: search, filter, sort, subscribe |
 | `detail.html` | Detail page, addressed as `detail.html?id=COL-2026-0142` |
 | `404.html` | Server-level 404 for bad paths |
-| `rss.xml` | Stub RSS feed — four fixed sample items, never regenerated |
+| `rss.xml` | Stub RSS feed — four fixed sample items; only their dates change |
+| `.github/` | The script and manual workflow that move the mock data's dates to today |
 | `css/custom.css` | The few things USWDS doesn't supply |
 | `js/` | `format.js`, `tooltip.js`, `theme.js`, `data.js`, `list.js`, `detail.js` |
 | `data/solicitations.json` | All site data — 22 opportunities, 10 agencies, 10 categories |
@@ -117,16 +118,13 @@ them. The vendored CSS is left byte-for-byte as shipped rather than patched.
 ## Deploying to GitHub Pages
 
 Push to a repository and turn on Pages (Settings → Pages → deploy from branch).
-No build step and no Actions workflow are needed — the files are served as-is.
+No build step is needed — the files are served as-is. The one Actions workflow
+only refreshes the dates in the mock data; see "Dates are moved by hand" below.
 
 Every page carries `<meta name="robots" content="noindex, nofollow">` so the
 fabricated opportunities never reach search results. If you deploy this
 somewhere that serves a `robots.txt`, add a matching `Disallow: /` there too —
 the meta tag only helps once a crawler has already fetched the page.
-
-`.nojekyll` is present and must stay. Without it, Pages runs the files through
-Jekyll, which skips directories beginning with an underscore. USWDS ships those
-inside `uswds/`, so removing `.nojekyll` would break the stylesheet.
 
 Everything works from a project-site subpath (`https://<user>.github.io/<repo>/`)
 because every internal path is relative. This has been verified by serving the
@@ -139,11 +137,35 @@ Note that the detail page's not-found view returns HTTP 200, as described below.
 
 These are deliberate, and follow from this being a prototype.
 
-**Dates go stale.** Deadlines in `data/solicitations.json` are literal dates,
-authored against **December 4, 2026**. Opened long enough after that, every record
-will show as closed and the default "Open only" view will be empty. Fixing this
-with computed offsets was explicitly out of scope. To refresh the demo, edit the
-dates in the JSON.
+**Dates are moved by hand.** Deadlines in `data/solicitations.json` are literal
+dates, currently centered on **December 4, 2026**. Left alone long enough, every
+record will show as closed and the default "Open only" view will be empty.
+
+To bring the demo up to date, run the **Refresh dates** workflow (Actions →
+Refresh dates → Run workflow). It runs `.github/refresh-dates.py`, which moves
+every date by the number of days since the date in bold above, commits the
+result to `main`, and asks GitHub Pages to rebuild. The script reads that bold
+date and rewrites it, so leave the sentence's wording alone. To run it locally,
+from the repository root: `python3 .github/refresh-dates.py`.
+
+What the script does:
+
+- Moves `postedDate`, `deadline`, `questionsDeadline`, and
+  `preBidMeeting.datetime` by the same number of days, keeping each clock time.
+- Moves a deadline, question deadline, or meeting that lands on a weekend or
+  holiday to a business day: Saturdays and holidays to the business day before,
+  Sundays to the Monday after. These moves stick, so after many runs a few
+  dates sit a day or two away from where a plain shift would put them.
+- Recomputes each UTC offset for Central time on its new date, so daylight
+  saving time is handled.
+- Rewrites the bid deadline where the text spells it out (`December 23, 2026`),
+  and moves month-and-year phrases (`starting April 2027`) by whole months.
+  Months named without a year, and seasons, are left alone, so a snow removal
+  contract can end up running through the summer.
+- Takes the dates in `rss.xml` from the matching records in the JSON.
+
+It stops without writing anything if a record's dates end up out of order, or
+if the text spells out a date that is not the record's deadline.
 
 **The not-found view returns HTTP 200.** `detail.html?id=nonsense` renders a
 "we couldn't find that opportunity" view client-side, but the server still
@@ -159,8 +181,9 @@ form is `preventDefault`ed and swaps itself for a confirmation that says so
 outright — no address is sent or stored anywhere.
 
 **The RSS feed is a stub.** `rss.xml` is a hand-generated file holding four
-sample opportunities. It is never regenerated, so it drifts out of step with
-`data/solicitations.json` as soon as that changes, and it ignores the filter
+sample opportunities. Only its dates are ever updated, by the refresh script
+above, so any other change to `data/solicitations.json` leaves it out of step.
+It also ignores the filter
 parameters the page puts in its address — check any boxes you like, the same
 four items come back. The address carries them anyway, because a feed that
 follows your filters is the thing being demonstrated. The stub says all of this

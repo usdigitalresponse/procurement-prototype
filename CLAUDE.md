@@ -16,7 +16,9 @@ These are the places where a competent default is the wrong answer here.
 **No frameworks, no build step, no ES modules.** Vanilla JS in plain `<script>`
 tags sharing a single `RFP` global. No `import`/`export`, no `npm install`, no
 bundler, no test runner, no linter config. If you find yourself writing a
-`package.json`, stop.
+`package.json`, stop. The one exception is `.github/refresh-dates.py` and the
+manual workflow that runs it, which move the mock data's dates to today. They
+are maintenance tooling, not a build step — the site never depends on them.
 
 **All three design systems are vendored, not CDN-linked.** USWDS lives in
 `uswds/`, New Jersey's Grove in `njwds/`, Maryland's MDWDS in `mdwds/`.

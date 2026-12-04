@@ -3,9 +3,10 @@
   A STUB. This is test data for a demonstration site.
 
   The State of Columbia is not a real state, every opportunity below is
-  fabricated, and nothing here should be bid on. The feed is a fixed file: it
-  is never regenerated, and it ignores the filter parameters that index.html
-  puts in its address, so it always serves these same four sample items.
+  fabricated, and nothing here should be bid on. The feed is a fixed file:
+  only its dates are ever updated, and it ignores the filter parameters that
+  index.html puts in its address, so it always serves these same four sample
+  items.
 -->
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>

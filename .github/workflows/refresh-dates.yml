@@ -1,0 +1,36 @@
+# Moves every date in the mock data so the demo is centered on today, commits
+# the result, and asks GitHub Pages to rebuild. Run it from the Actions tab.
+# See "Dates are moved by hand" in README.md.
+name: Refresh dates
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Move the dates
+        run: python3 .github/refresh-dates.py
+
+      - name: Commit and push
+        run: |
+          if git diff --quiet; then
+            echo "Nothing changed."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Move mock data dates to $(TZ=America/Chicago date +%Y-%m-%d)"
+          git push
+          # A push made with the workflow's own token may not start a Pages
+          # build, so request one.
+          gh api --method POST "repos/${{ github.repository }}/pages/builds"
+        env:
+          GH_TOKEN: ${{ github.token }}
