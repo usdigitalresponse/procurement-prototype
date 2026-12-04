@@ -168,8 +168,9 @@ data will render literally, which is a data bug.
   Never omit the offset; never use a bare `Z` for what is meant to be local
   time.
 - The State of Columbia is in **US Central time**. Use `-06:00` for dates
-  between November 2 2025 and March 8 2026, and `-05:00` for dates between
-  March 8 2026 and November 1 2026. Getting this wrong shifts every displayed
+  between November 2 2025 and March 8 2026, `-05:00` for dates between
+  March 8 2026 and November 1 2026, and `-06:00` again for dates between
+  November 1 2026 and March 14 2027. Getting this wrong shifts every displayed
   time by an hour.
 - Deadlines fall on business days at plausible hours — typically 2:00 PM or
   5:00 PM Central. Never midnight.

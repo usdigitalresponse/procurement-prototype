@@ -140,7 +140,7 @@ Note that the detail page's not-found view returns HTTP 200, as described below.
 These are deliberate, and follow from this being a prototype.
 
 **Dates go stale.** Deadlines in `data/solicitations.json` are literal dates,
-authored against **August 4, 2026**. Opened long enough after that, every record
+authored against **December 4, 2026**. Opened long enough after that, every record
 will show as closed and the default "Open only" view will be empty. Fixing this
 with computed offsets was explicitly out of scope. To refresh the demo, edit the
 dates in the JSON.
